@@ -1,6 +1,6 @@
 import nextConnect from 'next-connect';
 import { v4 as uuid } from 'uuid';
-import userFactory from 'infra/users.js';
+import userFactory from 'models/user.js';
 import { InternalServerError, NotFoundError } from '/errors';
 
 const user = userFactory();
@@ -14,7 +14,8 @@ export default nextConnect({
     .use(authenticationHandler)
     .use(authorizationHandler)
     .get(getHandler)
-    .post(postHandler);
+    .post(postHandler)
+
 
 async function injectRequestId(request, response, next) {
     request.id = uuid();
@@ -34,23 +35,21 @@ async function authorizationHandler(request, response, next) {
 }
 
 async function getHandler(request, response) {
-    const userList = await user.listUsers();
+    const userList = await user.getUsers();
     return response.status(200).json(userList);
 }
 
 async function postHandler(request, response) {
-    const returnUser = await user.insertUser(request);
-    return response.status(200).json(returnUser);
+    const returnIdUser = await user.createUser(request.body);
+    return response.status(200).json(returnIdUser);
 }
 
 async function onNoMatchHandler(request, response) {
     const errorObject = new NotFoundError({ requestId: request.id });
-    console.log(errorObject);
     return response.status(errorObject.statusCode).json(errorObject);
 }
 
 function onErrorHandler(error, request, response) {
     const errorObject = new InternalServerError({ requestId: request.id, stack: error.stack });
-    console.error(errorObject);
     return response.status(errorObject.statusCode).json(errorObject);
 }
