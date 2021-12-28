@@ -23,13 +23,11 @@ async function injectRequestId(request, response, next) {
 
 async function authenticationHandler(request, response, next) {
   // TODO: implement authentication
-  console.log('Trying to authenticate');
   next();
 }
 
 async function authorizationHandler(request, response, next) {
   // TODO: implement authorization
-  console.log('Trying to authorize');
   next();
 }
 
@@ -49,8 +47,7 @@ async function postHandler(request, response) {
 }
 
 async function onNoMatchHandler(request, response) {
-  const errorObject = new NotFoundError({ requestId: request.id });
-  console.log(errorObject);
+  const errorObject = new NotFoundError({ requestId: request.id, stack: new Error().stack });
   return response.status(errorObject.statusCode).json(errorObject);
 }
 
