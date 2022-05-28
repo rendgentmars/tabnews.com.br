@@ -1,4 +1,3 @@
-import { Box, Text } from '@primer/react';
 import { DefaultLayout, ContentList } from 'pages/interface/index.js';
 import user from 'models/user.js';
 import content from 'models/content.js';
@@ -6,11 +5,16 @@ import authorization from 'models/authorization.js';
 import validator from 'models/validator.js';
 import { NotFoundError } from 'errors/index.js';
 
-export default function Home({ contentListFound, username }) {
+export default function Home({ contentListFound, pagination, username }) {
   return (
     <>
       <DefaultLayout metadata={{ title: `${username}` }}>
-        <ContentList contentList={contentListFound} path={`/api/v1/contents/${username}`} />
+        <ContentList
+          contentList={contentListFound}
+          pagination={pagination}
+          nextPageBasePath={`/${username}/pagina`}
+          revalidatePath={`/api/v1/contents/${username}`}
+        />
       </DefaultLayout>
     </>
   );
@@ -29,6 +33,8 @@ export async function getStaticProps(context) {
   try {
     context.params = validator(context.params, {
       username: 'required',
+      page: 'optional',
+      per_page: 'optional',
     });
   } catch (error) {
     return {
@@ -46,6 +52,8 @@ export async function getStaticProps(context) {
         parent_id: null,
         status: 'published',
       },
+      page: context.params.page,
+      per_page: context.params.per_page,
     });
   } catch (error) {
     if (error instanceof NotFoundError) {
@@ -64,6 +72,7 @@ export async function getStaticProps(context) {
   return {
     props: {
       contentListFound: JSON.parse(JSON.stringify(secureContentValues)),
+      pagination: results.pagination,
       username: context.params.username,
     },
 
