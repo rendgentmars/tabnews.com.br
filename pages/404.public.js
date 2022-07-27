@@ -38,7 +38,7 @@ export default function Custom404() {
             <h1>404</h1>
           </Box>
           <h2>Página não encontrada</h2>
-          <Link href="/">Retornar a tela inicial</Link>
+          <Link href="/">Retornar à tela inicial</Link>
         </Box>
       </DefaultLayout>
     </>
