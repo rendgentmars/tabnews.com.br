@@ -7,7 +7,7 @@ import validator from 'models/validator.js';
 export default function Home({ contentListFound, pagination }) {
   return (
     <>
-      <DefaultLayout metadata={{ title: `Página ${pagination.currentPage}` }}>
+      <DefaultLayout metadata={{ title: `Página ${pagination.currentPage} · Melhores` }}>
         <ContentList
           contentList={contentListFound}
           pagination={pagination}
