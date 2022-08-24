@@ -47,15 +47,9 @@ async function getHandler(request, response) {
     });
   }
 
-  const rootContentFound = await content.findRootContent({
-    where: {
-      id: contentFound.id,
-    },
-  });
-
-  if (!rootContentFound) {
+  if (contentFound && !contentFound.parent_id) {
     throw new NotFoundError({
-      message: `O conteúdo requisitado já é o conteúdo raiz.`,
+      message: `O conteúdo requisitado é um conteúdo raiz.`,
       action:
         'Busque apenas por conteúdos com "parent_id", pois este conteúdo não possui níveis superiores na árvore de conteúdos.',
       stack: new Error().stack,
@@ -64,15 +58,11 @@ async function getHandler(request, response) {
     });
   }
 
-  if (rootContentFound && rootContentFound.status !== 'published') {
-    throw new NotFoundError({
-      message: `O conteúdo raiz não está mais disponível publicamente.`,
-      action: 'Enquanto o conteúdo raiz não possuir um status público, ele não poderá ser acessado.',
-      stack: new Error().stack,
-      errorLocationCode: 'CONTROLLER:CONTENT:ROOT:GET_HANDLER:ROOT_NOT_FOUND',
-      key: 'status',
-    });
-  }
+  const rootContentFound = await content.findRootContent({
+    where: {
+      id: contentFound.id,
+    },
+  });
 
   const secureOutputValues = authorization.filterOutput(userTryingToGet, 'read:content', rootContentFound);
 
