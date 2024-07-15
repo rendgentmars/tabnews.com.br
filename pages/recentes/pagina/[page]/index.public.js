@@ -56,6 +56,10 @@ export const getStaticProps = getStaticPropsRevalidate(async (context) => {
     where: {
       parent_id: null,
       status: 'published',
+      type: 'content',
+    },
+    attributes: {
+      exclude: ['body'],
     },
     page: context.params.page,
     per_page: context.params.per_page,
